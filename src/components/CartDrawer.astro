@@ -1,0 +1,157 @@
+---
+import type { Producto } from '../data/productos';
+import { formatearPEN } from '../lib/currency';
+---
+<div class="fixed inset-0 z-50 hidden" id="cart-drawer" aria-labelledby="cart-title" aria-modal="true">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" id="cart-backdrop"></div>
+  <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-out" id="cart-panel">
+    <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+      <h2 id="cart-title" class="text-lg font-bold text-slate-800">Tu carrito</h2>
+      <button class="text-slate-400 hover:text-slate-600 transition-colors" id="cart-close" aria-label="Cerrar carrito">✕</button>
+    </div>
+    <div class="p-5 overflow-y-auto max-h-[70vh]" id="cart-contenido">
+      <div class="text-center py-10 text-slate-500 text-sm">Cargando carrito...</div>
+    </div>
+    <div id="cart-resumen" class="p-5 border-t border-slate-100 bg-slate-50 hidden">
+      <div class="space-y-2 mb-6">
+        <div class="flex justify-between text-sm"><span class="text-slate-500">Subtotal</span><span id="cart-subtotal" class="text-slate-700 font-medium">S/ 0.00</span></div>
+        <div class="flex justify-between text-sm"><span class="text-slate-500">Envio estimado</span><span id="cart-envio" class="text-slate-700 font-medium">S/ 12.90</span></div>
+        <div class="flex justify-between text-base font-bold text-brand-700 border-t border-slate-100 pt-2"><span>Total</span><span id="cart-total" class="text-slate-800">S/ 12.90</span></div>
+      </div>
+      <button class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition-colors shadow-lg" id="cart-checkout" aria-label="Ir al checkout">Ir al pago</button>
+      <button class="w-full mt-2 bg-white border border-slate-200 text-slate-700 font-medium py-2.5 rounded-xl hover:bg-slate-50 transition-colors" id="cart-vaciar">Vaciar carrito</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { obtenerCarrito, subtotalCarrito, quitarDelCarrito, cambiarCantidad } from '../lib/cart';
+  import { formatearPEN } from '../lib/currency';
+
+  const panel = document.getElementById('cart-panel');
+  const backdrop = document.getElementById('cart-backdrop');
+  const drawer = document.getElementById('cart-drawer');
+  const closeBtn = document.getElementById('cart-close');
+  const checkoutBtn = document.getElementById('cart-checkout');
+  const vaciarBtn = document.getElementById('cart-vaciar');
+  const contenido = document.getElementById('cart-contenido');
+  const resumen = document.getElementById('cart-resumen');
+
+  function render() {
+    const items = obtenerCarrito();
+    const subtotal = subtotalCarrito(items);
+    const envio = items.length > 0 ? 12.90 : 0;
+    const total = subtotal + envio;
+
+    if (items.length === 0) {
+      contenido.innerHTML = `
+        <div class="text-center py-10">
+          <p class="text-slate-500 text-sm mb-4">Tu carrito esta vacio</p>
+          <p class="text-xs text-slate-400">Agrega productos curados desde el catalogo.</p>
+        </div>
+      `;
+      resumen?.classList.add('hidden');
+    } else {
+      const itemsHtml = items.map(item => {
+        const p = item.producto;
+        return `
+          <li class="flex gap-3 items-start animate-fade-in">
+            <img src="${p.imagen}" alt="${p.nombre}" class="w-16 h-16 object-cover rounded-xl bg-slate-50" />
+            <div class="flex-1">
+              <h4 class="text-sm font-bold text-slate-800 leading-snug">${p.nombre}</h4>
+              <p class="text-xs text-slate-500">${p.diasEstimado}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button class="w-6 h-6 rounded-full border border-slate-200 text-slate-500 hover:text-brand-600 hover:border-brand-600 flex items-center justify-center text-xs font-bold" data-dec="${p.slug}" aria-label="Disminuir">−</button>
+                <span class="text-sm font-medium text-slate-700 w-4 text-center">${item.cantidad}</span>
+                <button class="w-6 h-6 rounded-full border border-slate-200 text-slate-500 hover:text-brand-600 hover:border-brand-600 flex items-center justify-center text-xs font-bold" data-inc="${p.slug}" aria-label="Aumentar">+</button>
+                <button class="ml-3 text-xs text-slate-400 hover:text-pe-red" data-rem="${p.slug}" aria-label="Eliminar">Eliminar</button>
+              </div>
+            </div>
+            <span class="text-sm font-bold text-slate-800">${formatearPEN(p.precio * item.cantidad)}</span>
+          </li>
+        `;
+      }).join('');
+
+      contenido.innerHTML = `
+        <ul class="space-y-4 mb-6">${itemsHtml}</ul>
+      `;
+
+      document.getElementById('cart-subtotal').textContent = formatearPEN(subtotal);
+      document.getElementById('cart-envio').textContent = formatearPEN(envio);
+      document.getElementById('cart-total').textContent = formatearPEN(total);
+      resumen?.classList.remove('hidden');
+
+      contenido.querySelectorAll('[data-dec]').forEach(btn => {
+        btn.onclick = () => {
+          const s = btn.getAttribute('data-dec');
+          cambiarCantidad(s, Math.max(0, (obtenerCarrito().find(i => i.producto.slug === s)?.cantidad || 1) - 1));
+        };
+      });
+      contenido.querySelectorAll('[data-inc]').forEach(btn => {
+        btn.onclick = () => {
+          const s = btn.getAttribute('data-inc');
+          cambiarCantidad(s, (obtenerCarrito().find(i => i.producto.slug === s)?.cantidad || 0) + 1);
+        };
+      });
+      contenido.querySelectorAll('[data-rem]').forEach(btn => {
+        btn.onclick = () => {
+          const s = btn.getAttribute('data-rem');
+          quitarDelCarrito(s);
+        };
+      });
+    }
+  }
+
+  function abrir() {
+    drawer?.classList.remove('hidden');
+    render();
+    requestAnimationFrame(() => {
+      panel?.classList.remove('translate-x-full');
+      backdrop?.classList.remove('opacity-0');
+    });
+    drawer?.setAttribute('aria-hidden', 'false');
+  }
+  function cerrar() {
+    panel?.classList.add('translate-x-full');
+    backdrop?.classList.add('opacity-0');
+    setTimeout(() => drawer?.classList.add('hidden'), 300);
+    drawer?.setAttribute('aria-hidden', 'true');
+  }
+
+  document.addEventListener('curador:add-to-cart', (ev) => {
+    const slug = ev.detail?.slug;
+    if (!slug) return;
+    fetch('/api/carrito?add=' + encodeURIComponent(slug), { method: 'POST' })
+      .then(() => abrir())
+      .catch(() => abrir());
+  });
+
+  closeBtn?.addEventListener('click', cerrar);
+  backdrop?.addEventListener('click', cerrar);
+  vaciarBtn?.addEventListener('click', () => {
+    fetch('/api/carrito?clear=1', { method: 'POST' }).then(() => {
+      const evt = new CustomEvent('curador:cart-change', { bubbles: true });
+      document.dispatchEvent(evt);
+    });
+  });
+  checkoutBtn?.addEventListener('click', () => {
+    cerrar();
+    location.href = '/checkout';
+  });
+
+  document.addEventListener('curador:cart-change', () => {
+    const btns = document.querySelectorAll('[data-cart-count]');
+    const items = JSON.parse(localStorage.getItem('curador_cart_v1') || '[]');
+    btns.forEach(b => b.textContent = String(items.length || 0));
+    if (!drawer?.classList.contains('hidden')) render();
+  });
+
+  render();
+</script>
+
+<style>
+  #cart-backdrop { opacity: 0; transition: opacity 0.3s ease; }
+</style>
+    });
+  }
+</script>

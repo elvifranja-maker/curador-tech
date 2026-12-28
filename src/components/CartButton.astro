@@ -1,0 +1,22 @@
+---
+import { totalItems } from '../lib/cart';
+---
+<button class="relative p-2.5 text-slate-600 hover:text-brand-600 transition-colors" aria-label="Carrito de compras" aria-haspopup="true" data-cart-count>
+  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+  <span id="cart-badge" class="absolute top-1 right-1 bg-pe-red text-white text-[10px] font-bold rounded-full min-w-[1.2rem] h-[1.2rem] flex items-center justify-center shadow-lg border-2 border-white hidden">0</span>
+</button>
+
+<script>
+  function actualizarBadge() {
+    try {
+      const items = JSON.parse(localStorage.getItem('curador_cart_v1') || '[]');
+      const badge = document.getElementById('cart-badge');
+      if (badge) {
+        badge.textContent = String(items.length || 0);
+        badge.classList.toggle('hidden', !(items.length > 0));
+      }
+    } catch {}
+  }
+  actualizarBadge();
+  document.addEventListener('curador:cart-change', actualizarBadge);
+</script>

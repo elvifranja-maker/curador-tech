@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PRODUCTOS } from '../../data/productos';
+import Badge from '../../components/Badge.astro';
+import { formatearPEN } from '../../lib/currency';
+
+export function getStaticPaths() {
+  return PRODUCTOS.map(p => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params;
+const producto = PRODUCTOS.find(p => p.slug === slug);
+
+if (!producto) {
+  return new Response(null, { status: 404 });
+}
+---
+<BaseLayout title={producto.nombre + ' · Curador Tech Peru'}>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="mb-8">
+      <ol class="flex items-center gap-2 text-sm text-slate-500">
+        <li><a href="/" class="hover:text-brand-600">Inicio</a></li>
+        <li><span class="text-slate-300">/</span></li>
+        <li><a href="/catalogo" class="hover:text-brand-600">Catalogo</a></li>
+        <li><span class="text-slate-300">/</span></li>
+        <li><span class="text-slate-900 font-medium">{producto.nombre}</span></li>
+      </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="bg-slate-50 rounded-3xl border border-slate-100 p-1">
+        <img src={producto.imagen} alt={producto.nombre} class="w-full h-[400px] object-cover rounded-3xl" />
+      </div>
+
+      <div class="space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">{producto.categoria}</span>
+            <h1 class="text-2xl lg:text-3xl font-bold text-slate-900 mb-2">{producto.nombre}</h1>
+            <div class="flex flex-wrap gap-2 mb-4">
+              {producto.badge.map(b => (
+                <Badge tipo={b} />
+              ))}
+              <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                {producto.fuente}
+              </span>
+            </div>
+          </div>
+          <div class="text-right lg:text-left">
+            <div class="text-2xl font-bold text-brand-700">{formatearPEN(producto.precio)}</div>
+            <p class="text-xs text-slate-500">Precio en Soles (PEN)</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-xl p-3">
+            <p class="text-xs text-slate-400 uppercase font-bold">Entrega</p>
+            <p class="text-sm font-medium text-slate-800">{producto.entregaTexto}</p>
+            <p class="text-xs text-slate-500">{producto.diasEstimado}</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3">
+            <p class="text-xs text-slate-400 uppercase font-bold">Garantia</p>
+            <p class="text-sm font-medium text-slate-800">{producto.garantiaDias} dias</p>
+            <p class="text-xs text-slate-500">Garantia local de la tienda</p>
+          </div>
+        </div>
+
+        <button class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 rounded-xl transition-colors shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2" data-add="{producto.slug}">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
+          Agregar al carrito
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-4">Ficha tecnica</h3>
+        <div class="space-y-3">
+          {Object.entries(producto.ficha).map(([clave, valor]) => (
+            <div class="flex justify-between border-b border-slate-100 pb-2 last:border-0">
+              <span class="text-sm text-slate-500">{clave}</span>
+              <span class="text-sm font-medium text-slate-800">{valor}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-4">Lo que nos gusta y lo que no</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="bg-green-50 rounded-2xl p-5 border border-green-100">
+            <h4 class="text-sm font-bold text-green-800 uppercase tracking-wider mb-3">✓ Pros</h4>
+            <ul class="text-sm text-green-700 space-y-2 list-disc list-inside">
+              {producto.pros.map(pro => `<li>${pro}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">⚠ Contras</h4>
+            <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+              {producto.contras.map(con => `<li>${con}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const slug = '{producto.slug}';
+      const btn = document.querySelector('[data-add="' + slug + '"]');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const evento = new CustomEvent('curador:add-to-cart', { detail: { slug }, bubbles: true, composed: true });
+          btn.dispatchEvent(evento);
+        });
+      }
+    </script>
+  </div>
+</BaseLayout>

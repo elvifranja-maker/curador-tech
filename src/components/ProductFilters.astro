@@ -1,0 +1,101 @@
+---
+import { CATEGORIAS } from '../data/productos';
+
+const categorias = CATEGORIAS;
+---
+<div class="bg-white border border-slate-100 rounded-3xl p-4 shadow-sm sticky top-4" id="filtros">
+  <div class="flex flex-col gap-4">
+    <div class="relative">
+      <input type="text" id="buscador" placeholder="Buscar productos..." class="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none bg-slate-50/50" />
+      <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <label class="flex items-center gap-2 cursor-pointer select-none group">
+        <input type="checkbox" class="form-checkbox text-brand-600 rounded-sm" data-filtro="entrega:local" />
+        <span class="text-sm text-slate-600 group-hover:text-brand-700">Envio rapido (Lima)</span>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer select-none group">
+        <input type="checkbox" class="form-checkbox text-brand-600 rounded-sm" data-filtro="entrega:sourcing" />
+        <span class="text-sm text-slate-600 group-hover:text-brand-700">Bajo pedido / Importacion</span>
+      </label>
+    </div>
+
+    <div class="border-t border-slate-100 pt-3">
+      <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Categoria</h4>
+      <div class="flex flex-wrap gap-2" id="categorias-list">
+        {categorias.map((c) => (
+          <button class="categoria-btn px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 bg-white hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition-colors" data-cat={c.clave}>{c.label}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="border-t border-slate-100 pt-3 mt-3">
+      <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Rango de precio (PEN)</h4>
+      <div class="flex gap-2">
+        <input type="number" id="precio-min" placeholder="Min" class="w-1/2 text-sm border border-slate-200 rounded-xl px-3 py-2 focus:ring-brand-500 outline-none" />
+        <input type="number" id="precio-max" placeholder="Max" class="w-1/2 text-sm border border-slate-200 rounded-xl px-3 py-2 focus:ring-brand-500 outline-none" />
+      </div>
+    </div>
+
+    <button id="limpiar-filtros" class="w-full py-2 text-xs text-slate-500 hover:text-pe-red underline decoration-slate-200 underline-offset-4 transition-colors">Limpiar filtros</button>
+  </div>
+</div>
+
+<script>
+  const estado = { q: '', cat: 'todos', entrega: null, min: null, max: null };
+
+  function emitir() {
+    window.dispatchEvent(new CustomEvent('filtros-cambiados', { detail: { ...estado } }));
+  }
+
+  const buscador = document.getElementById('buscador');
+  buscador?.addEventListener('input', (e) => { estado.q = e.target.value; emitir(); });
+
+  document.querySelectorAll('.categoria-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.categoria-btn').forEach(b => {
+        b.classList.remove('bg-brand-50', 'text-brand-700', 'border-brand-200');
+        b.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+      });
+      btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+      btn.classList.add('bg-brand-50', 'text-brand-700', 'border-brand-200');
+      estado.cat = btn.getAttribute('data-cat');
+      emitir();
+    });
+  });
+
+  document.querySelectorAll('[data-filtro]').forEach(chk => {
+    chk.addEventListener('change', (e) => {
+      const target = e.target;
+      const partes = target.getAttribute('data-filtro').split(':');
+      if (target.checked) estado.entrega = partes[1];
+      else if (estado.entrega === partes[1]) estado.entrega = null;
+      emitir();
+    });
+  });
+
+  ['precio-min', 'precio-max'].forEach(id => {
+    const el = document.getElementById(id);
+    el?.addEventListener('input', () => {
+      const key = id === 'precio-min' ? 'min' : 'max';
+      estado[key] = el.value ? Number(el.value) : null;
+      emitir();
+    });
+  });
+
+  document.getElementById('limpiar-filtros')?.addEventListener('click', () => {
+    estado.q = ''; estado.cat = 'todos'; estado.entrega = null; estado.min = null; estado.max = null;
+    if (buscador) buscador.value = '';
+    document.querySelectorAll('.categoria-btn').forEach(b => {
+      b.classList.remove('bg-brand-50', 'text-brand-700', 'border-brand-200');
+      b.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+    });
+    const precioMinEl = document.getElementById('precio-min');
+    if (precioMinEl) precioMinEl.value = '';
+    const precioMaxEl = document.getElementById('precio-max');
+    if (precioMaxEl) precioMaxEl.value = '';
+    document.querySelectorAll('[data-filtro]').forEach(c => { c.checked = false; });
+    emitir();
+  });
+</script>

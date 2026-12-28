@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PRODUCTOS, CATEGORIAS } from '../data/productos';
+import ProductCard from '../components/ProductCard.astro';
+import ProductFilters from '../components/ProductFilters.astro';
+import { formatearPEN } from '../lib/currency';
+
+const productos = PRODUCTOS;
+---
+<BaseLayout title="Catalogo · Curador Tech Peru">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6 mb-8">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 mb-1">Catalogo curado</h1>
+        <p class="text-slate-600 text-sm">Electronicos seleccionados y validados para el mercado peruano.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/" class="text-sm text-slate-500 hover:text-brand-600">← Volver al inicio</a>
+      </div>
+    </div>
+
+    <div class="lg:grid lg:grid-cols-12 gap-8">
+      <aside class="lg:col-span-3 order-last lg:order-first">
+        <ProductFilters client:load />
+      </aside>
+
+      <div class="lg:col-span-9 order-first lg:order-last">
+        <div id="resultados" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {productos.map(p => (
+            <div class="producto-item" data-cat={p.categoria} data-entrega={p.entrega} data-precio={p.precio}>
+              <ProductCard producto={p} client:load />
+            </div>
+          ))}
+        </div>
+        <p id="resultado-vacio" class="hidden text-center py-10 text-slate-500">No se encontraron productos con esos filtros.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const contenedor = document.getElementById('resultados');
+    const vacio = document.getElementById('resultado-vacio');
+
+    window.addEventListener('filtros-cambiados', (e) => {
+      const { q, cat, entrega, min, max } = e.detail;
+      let visibles = 0;
+      contenedor.querySelectorAll('.producto-item').forEach(item => {
+        const texto = (item.querySelector('h3')?.textContent || '').toLowerCase();
+        const categoria = item.getAttribute('data-cat') || '';
+        const tipoEntrega = item.getAttribute('data-entrega') || '';
+        const precio = Number(item.getAttribute('data-precio') || 0);
+
+        const coincideQ = q ? texto.includes(q.toLowerCase()) : true;
+        const coincideCat = cat === 'todos' || categoria === cat;
+        const coincideEntrega = !entrega || tipoEntrega === entrega;
+        const coincideMin = min == null || precio >= min;
+        const coincideMax = max == null || precio <= max;
+
+        const mostrar = coincideQ && coincideCat && coincideEntrega && coincideMin && coincideMax;
+        item.hidden = !mostrar;
+        if (mostrar) visibles++;
+      });
+      if (vacio) vacio.classList.toggle('hidden', visibles > 0);
+    });
+  </script>
+</BaseLayout>

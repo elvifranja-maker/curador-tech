@@ -1,0 +1,31 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Navigation from '../components/Navigation.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import SourcingModal from '../components/SourcingModal.astro';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Curador Tech Peru' } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Electronicos curados para Peru. Intermediarios entre Temu, AliExpress, Alibaba y 1688." />
+    <title>{title} · Curador Tech Peru</title>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-brand-200 selection:text-brand-900">
+    <Navigation />
+    <Header />
+    <CartDrawer client:load />
+    <SourcingModal client:load />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

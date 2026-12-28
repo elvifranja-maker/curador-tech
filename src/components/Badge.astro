@@ -1,0 +1,17 @@
+---
+export interface Props {
+  tipo: 'top' | 'buscado' | 'verificado';
+}
+const { tipo } = Astro.props;
+
+const etiqueta: Record<string, { texto: string; clase: string }> = {
+  top: { texto: 'Top Valorado', clase: 'bg-brand-500 text-white' },
+  buscado: { texto: 'Mas Buscado', clase: 'bg-pe-red text-white' },
+  verificado: { texto: 'Curaduria Verificada', clase: 'bg-brand-600 text-white' },
+};
+const e = etiqueta[tipo];
+---
+<span class={['inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border', e.clase].join(' ')}>
+  <span class="w-1.5 h-1.5 rounded-full bg-white opacity-90"></span>
+  {e.texto}
+</span>

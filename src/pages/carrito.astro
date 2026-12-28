@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+---
+<BaseLayout title="Carrito · Curador Tech Peru">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-2xl font-bold text-slate-900 mb-8">Tu carrito</h1>
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+      <CartDrawer client:load />
+      <p class="mt-6 text-sm text-slate-500 text-center">
+        Abre el carrito desde el icono superior derecho para ver tus productos y continuar al pago.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

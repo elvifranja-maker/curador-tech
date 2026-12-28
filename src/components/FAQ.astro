@@ -1,0 +1,70 @@
+<section class="py-12">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-2xl font-bold text-slate-900 text-center mb-10">Preguntas frecuentes</h2>
+    <div class="space-y-3" id="faq-list">
+      <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+        <button class="faq-btn w-full flex justify-between items-center p-5 text-left text-lg font-semibold text-slate-800 hover:bg-brand-50 transition-colors" data-faq-target="faq-1">
+          ¿Cuanto tarda la entrega en Lima y provincias?
+          <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+        <div id="faq-1" class="faq-content hidden p-0 px-5 pb-5 text-slate-600 leading-relaxed">
+          Lima: 1-3 dias habiles (stock local). Provincias: 3-7 dias habiles por agencia de transporte. Productos bajo pedido (sourcing): 10-20 dias habiles segun origen y aduana.
+        </div>
+      </div>
+      <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+        <button class="faq-btn w-full flex justify-between items-center p-5 text-left text-lg font-semibold text-slate-800 hover:bg-brand-50 transition-colors" data-faq-target="faq-2">
+          ¿Los productos son compatibles con 220 V y enchufes peruanos?
+          <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+        <div id="faq-2" class="faq-content hidden p-0 px-5 pb-5 text-slate-600 leading-relaxed">
+          Si. Cada articulo curado se verifica para voltaje 220 V y se incluye el adaptador de enchufe tipo A/B/C cuando corresponde. En la ficha de cada producto se detalla el voltaje y el tipo de enchufe.
+        </div>
+      </div>
+      <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+        <button class="faq-btn w-full flex justify-between items-center p-5 text-left text-lg font-semibold text-slate-800 hover:bg-brand-50 transition-colors" data-faq-target="faq-3">
+          ¿Que garantia ofrecen?
+          <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+        <div id="faq-3" class="faq-content hidden p-0 px-5 pb-5 text-slate-600 leading-relaxed">
+          Garantia local de la tienda (entre 60 y 180 dias segun producto). Cubre fallas de fabricacion, no mal uso ni golpes. Gestionamos el cambio o reparacion directamente contigo.
+        </div>
+      </div>
+      <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+        <button class="faq-btn w-full flex justify-between items-center p-5 text-left text-lg font-semibold text-slate-800 hover:bg-brand-50 transition-colors" data-faq-target="faq-4">
+          ¿Que metodos de pago aceptan?
+          <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+        <div id="faq-4" class="faq-content hidden p-0 px-5 pb-5 text-slate-600 leading-relaxed">
+          Yape, Plin, tarjeta de credito/debito (modo simulacion en este sitio) y transferencia bancaria. Al confirmar, te indicamos los pasos exactos segun el metodo elegido.
+        </div>
+      </div>
+      <div class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+        <button class="faq-btn w-full flex justify-between items-center p-5 text-left text-lg font-semibold text-slate-800 hover:bg-brand-50 transition-colors" data-faq-target="faq-5">
+          ¿Puedo pedir un producto que no este en el catalogo?
+          <svg class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+        <div id="faq-5" class="faq-content hidden p-0 px-5 pb-5 text-slate-600 leading-relaxed">
+          Si. Usa el servicio de sourcing: buscamos y cotizamos el articulo en Temu, AliExpress, Alibaba o 1688, y te lo traemos con garantia local y tiempos de envio claros.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.faq-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-faq-target'));
+      const svg = btn.querySelector('svg');
+      const abierto = !target.classList.contains('hidden');
+
+      document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
+      document.querySelectorAll('.faq-btn svg').forEach(s => s.classList.remove('rotate-180'));
+
+      if (!abierto) {
+        target.classList.remove('hidden');
+        svg?.classList.add('rotate-180');
+      }
+    });
+  });
+</script>

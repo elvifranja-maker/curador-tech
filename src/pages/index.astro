@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PRODUCTOS } from '../data/productos';
+import ProductCard from '../components/ProductCard.astro';
+import { formatearPEN } from '../lib/currency';
+
+const destacados = PRODUCTOS.filter(p => p.destacado);
+---
+<BaseLayout title="Inicio · Electronicos curados para Peru">
+  <section class="py-12 lg:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h1 class="text-3xl lg:text-4xl font-bold text-slate-900 mb-4">Electronicos curados para Peru</h1>
+        <p class="text-lg text-slate-600 max-w-2xl mx-auto">
+          Seleccionamos y validamos articulos de Temu, AliExpress, Alibaba y 1688 para que compres sin riesgos: compatibilidad 220 V, garantia local y envio transparente.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+        {destacados.map(p => (
+          <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-soft text-center">
+            <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mx-auto mb-4 text-brand-700 font-bold text-xl">🇵🇪</div>
+            <h3 class="text-lg font-bold text-slate-800 mb-2">{p.nombre}</h3>
+            <p class="text-sm text-slate-500 mb-3">{p.entregaTexto}</p>
+            <div class="text-xl font-bold text-brand-700">{formatearPEN(p.precio)}</div>
+          </div>
+        ))}
+      </div>
+
+      <div class="bg-brand-600 rounded-3xl p-8 lg:p-12 text-white overflow-hidden relative">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <h2 class="text-2xl font-bold mb-3">¿Buscas algo que no esta en el catalogo?</h2>
+          <p class="text-brand-100 mb-6">Nuestro servicio de sourcing busca y cotiza cualquier articulo electronico en plataformas internacionales.</p>
+          <button onclick="window.abrirSourcing?.()" class="bg-white text-brand-700 hover:bg-brand-50 text-lg font-bold py-3.5 px-8 rounded-xl transition-colors">Solicitar cotizacion</button>
+        </div>
+        <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-brand-500 rounded-full opacity-50 blur-3xl"></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

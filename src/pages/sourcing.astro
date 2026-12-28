@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SourcingModal from '../components/SourcingModal.astro';
+---
+<BaseLayout title="Sourcing · Buscar producto específico · Curador Tech Peru">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 md:p-12 text-center">
+      <div class="w-16 h-16 rounded-3xl bg-brand-100 flex items-center justify-center mx-auto mb-6 text-brand-700 font-bold text-2xl">🔍</div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-4">¿Buscas algo específico?</h1>
+      <p class="text-slate-600 mb-8 max-w-lg mx-auto leading-relaxed">
+        Nos encargamos de buscar y cotizar cualquier artículo electrónico en Temu, AliExpress, Alibaba o 1688. Tú recibes la cotización con garantía local, verificación eléctrica y tiempos de entrega transparentes.
+      </p>
+      <button onclick="window.abrirSourcing?.()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 px-8 rounded-xl transition-colors shadow-lg">
+        Abrir formulario de solicitud
+      </button>
+      <p class="mt-6 text-sm text-slate-500">También puedes escribirnos por WhatsApp con el enlace o nombre del producto.</p>
+    </div>
+  </div>
+  <SourcingModal client:load />
+</BaseLayout>

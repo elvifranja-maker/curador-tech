@@ -1,0 +1,178 @@
+---
+import { DEPARTAMENTOS, METODOS_PAGO } from '../lib/validations';
+import { obtenerCarrito, subtotalCarrito } from '../lib/cart';
+import { formatearPEN } from '../lib/currency';
+---
+<form id="checkout-form" class="space-y-6" novalidate>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <section class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+        <span>📦</span> Datos de entrega
+      </h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Nombre completo</label>
+          <input type="text" id="nombre" required class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" placeholder="Juan Perez" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Telefono</label>
+          <input type="tel" id="telefono" required class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" placeholder="+51 999 999 999" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Correo electronico</label>
+          <input type="email" id="correo" required class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" placeholder="juan@correo.com" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Departamento / Provincia</label>
+          <select id="departamento" class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
+            {DEPARTAMENTOS.map(d => `<option value="${d}">${d}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Referencia de entrega (calle, urbanizacion, referencia)</label>
+          <textarea id="direccion" rows="3" class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" placeholder="Ej. Urb. Las Gardenias, bloque 12, dpto 302"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+        <span>💳</span> Metodo de pago
+      </h3>
+      <div class="space-y-3" id="metodos-pago">
+        {METODOS_PAGO.map(m => `
+          <label class="flex items-center gap-3 cursor-pointer p-3 border border-slate-200 rounded-xl hover:bg-brand-50 hover:border-brand-200 transition-colors group">
+            <input type="radio" name="pago" value="${m.clave}" class="form-radio text-brand-600 rounded-sm" ${m.clave === 'yape' ? 'checked' : ''} />
+            <span class="text-sm font-medium text-slate-700 group-hover:text-brand-700">${m.icono} ${m.label}</span>
+          </label>
+        `).join('')}
+      </div>
+      <div id="pago-detalle" class="mt-4 p-4 rounded-xl bg-brand-50 border border-brand-100">
+        <p class="text-sm text-brand-800 mb-2"><strong>Yape / Plin:</strong> Envia el total al <strong>+51 999 999 999</strong> a nombre de Curador Tech Peru.</p>
+        <p class="text-xs text-brand-600">Envía el comprobante por WhatsApp para activar tu pedido.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+    <h3 class="text-lg font-bold text-slate-800 mb-4">Resumen del pedido</h3>
+    <div id="resumen-carrito" class="space-y-3 mb-6">
+      <div class="text-center py-4 text-slate-500 text-sm">Cargando carrito...</div>
+    </div>
+    <button type="submit" id="btn-pedido" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 rounded-xl transition-colors shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
+      Confirmar pedido
+    </button>
+    <p class="text-xs text-slate-500 text-center mt-3">Modo simulacion. En produccion se conecta pasarela de pago real.</p>
+  </div>
+</form>
+
+<script>
+  import { obtenerCarrito, subtotalCarrito } from '../lib/cart';
+  import { formatearPEN } from '../lib/currency';
+
+  const form = document.getElementById('checkout-form');
+  const btn = document.getElementById('btn-pedido');
+  const detalle = document.getElementById('pago-detalle');
+  const resumenEl = document.getElementById('resumen-carrito');
+
+  let carrito = obtenerCarrito();
+
+  function renderResumen() {
+    const subtotal = subtotalCarrito(carrito);
+    const envio = carrito.length > 0 ? 12.90 : 0;
+    const total = subtotal + envio;
+
+    const itemsHtml = carrito.map(item => `
+      <div class="flex justify-between items-center text-sm border-b border-slate-50 pb-2 last:border-0">
+        <div>
+          <div class="font-medium text-slate-800">${item.producto.nombre}</div>
+          <div class="text-xs text-slate-500">x${item.cantidad}</div>
+        </div>
+        <span class="font-medium text-slate-700">${formatearPEN(item.producto.precio * item.cantidad)}</span>
+      </div>
+    `).join('');
+
+    resumenEl.innerHTML = `
+      ${itemsHtml}
+      <div class="flex justify-between text-sm border-t border-slate-100 pt-2">
+        <span class="text-slate-500">Subtotal</span><span class="text-slate-700 font-medium">${formatearPEN(subtotal)}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-500">Envio estimado</span><span class="text-slate-700 font-medium">${formatearPEN(envio)}</span>
+      </div>
+      <div class="flex justify-between text-base font-bold text-brand-700 border-t border-slate-100 pt-2">
+        <span>Total a pagar</span><span>${formatearPEN(total)}</span>
+      </div>
+    `;
+  }
+
+  renderResumen();
+
+  document.querySelectorAll('input[name="pago"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const val = radio.value;
+      detalle.innerHTML = val === 'yape'
+        ? '<p class="text-sm text-brand-800 mb-2"><strong>Yape / Plin:</strong> Envia el total al <strong>+51 999 999 999</strong> a nombre de Curador Tech Peru.</p><p class="text-xs text-brand-600">Envia el comprobante por WhatsApp para activar tu pedido.</p>'
+        : val === 'tarjeta'
+        ? '<p class="text-sm text-slate-700 mb-2"><strong>Tarjeta:</strong> Pasarela de pago en modo simulacion. Se redirige a pasarela segura al confirmar.</p><p class="text-xs text-slate-500">(Proximamente: Culqi / Izipay / PayU)</p>'
+        : '<p class="text-sm text-slate-700 mb-2"><strong>Transferencia:</strong> BCP cuenta corriente xxx-xxx-xxx a nombre de Curador Tech Peru.</p><p class="text-xs text-slate-500">Envía el voucher por WhatsApp.</p>';
+    });
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    carrito = obtenerCarrito();
+    if (carrito.length === 0) {
+      alert('Tu carrito esta vacio.');
+      return;
+    }
+    btn.textContent = 'Procesando...';
+    btn.disabled = true;
+
+    const formData = new FormData(form);
+    const datos = Object.fromEntries(formData.entries());
+    datos.items = carrito.map(i => ({ slug: i.producto.slug, nombre: i.producto.nombre, cantidad: i.cantidad, precio: i.producto.precio }));
+    datos.subtotal = subtotalCarrito(carrito);
+    datos.envio = carrito.length > 0 ? 12.90 : 0;
+    datos.total = Number(datos.subtotal) + Number(datos.envio);
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      });
+      const resultado = await res.json();
+      if (resultado.ok) {
+        localStorage.removeItem('curador_cart_v1');
+        window.dispatchEvent(new CustomEvent('curador:cart-change'));
+        alert('¡Pedido registrado! Te contactaremos por WhatsApp para coordinar el pago y envio.');
+        location.href = '/';
+      } else {
+        alert('No se pudo registrar el pedido. Intenta de nuevo.');
+        btn.textContent = 'Confirmar pedido';
+        btn.disabled = false;
+      }
+    } catch (err) {
+      alert('Error de conexion. Intenta de nuevo.');
+      btn.textContent = 'Confirmar pedido';
+      btn.disabled = false;
+    }
+  });
+</script>
+    });
+  });
+
+  document.getElementById('limpiar-filtros')?.addEventListener('click', () => {
+    estado.q = ''; estado.cat = 'todos'; estado.entrega = null; estado.min = null; estado.max = null;
+    buscador?.value = '';
+    document.querySelectorAll('.categoria-btn').forEach(b => {
+      b.classList.remove('bg-brand-50', 'text-brand-700', 'border-brand-200');
+      b.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+    });
+    document.getElementById('precio-min')?.value = '';
+    document.getElementById('precio-max')?.value = '';
+    document.querySelectorAll('[data-filtro]').forEach(c => { c.checked = false; });
+    emitir();
+  });
+</script>
